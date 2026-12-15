@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kouza-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKouza",
+  "ontologySha256": "500e7d62ca14a3cd77465e0bb6ca141cf9ee1696335c4aed5dfc385f3d1ca7a9",
+  "ontologyMetadataSha256": "3763884730265d9926c709bb51a4a94bdd32891f544cac17cd568d18abb3be9b",
+  "sdkTreeSha256": "5d9b422d1dfc65cd14bd3b0d04034678a649856f92656db1d6a474df7b3966c0",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "1f797f13843ebb90ce9edda08d2584540e03257a34f62f5e1ca2741d049deb90"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "cc7597b3bf11d7db961e72a4b20b0ba1650c3abf0a8d7bebafc4ebe8dbf6b429"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "880481e8005a14e2ac38b6cdc29eeb678292f920a85c81b3d363c56c72796564"
+    },
+    {
+      "path": "sdk/ontology/actions/deactivateInstitutionConnection.ts",
+      "sha256": "01233d99a5ac2cb1272ed4d844588533ba3ef93e39fc6a812cd0723c26de7300"
+    },
+    {
+      "path": "sdk/ontology/actions/flagTransactionForReview.ts",
+      "sha256": "0c40945a2e7b13856ba0c9dc9b389b42f044cc0122b6c39b9552d0be88a4771f"
+    },
+    {
+      "path": "sdk/ontology/actions/ingestStatementDocument.ts",
+      "sha256": "6b2fa322128fbf4175678ff4fb361d3e71a5f7ea6ee95a1a32cc3765c3a10754"
+    },
+    {
+      "path": "sdk/ontology/actions/registerGuardrailPolicy.ts",
+      "sha256": "cbac025b903747a3845cd5e8f68d47fce767a41b82c6b08745f85fa1356bd62b"
+    },
+    {
+      "path": "sdk/ontology/actions/syncAccountBalance.ts",
+      "sha256": "6b269f4dcbc4587fba46665068f7633d16194c29a5d940ce49b133527c537b03"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "e27a96750a9e12c3ac7e742c4f04ea2c439b6628f38b584ed1c2474363721819"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "f4d30c070533bf0b9fa1c9e825a3fd3a896ce2d4b8c42332808d954bb5200550"
+    },
+    {
+      "path": "sdk/ontology/objects/KouzaAccount.ts",
+      "sha256": "cee0c5c58f5ccd51aede39f54fcb005e2a615acbdc79ade1945c1e4c3411f7e0"
+    },
+    {
+      "path": "sdk/ontology/objects/KouzaAppview.ts",
+      "sha256": "167efea4868700c2058ddd375173237e1de6f90929165413c0aaef98cb9653b5"
+    },
+    {
+      "path": "sdk/ontology/objects/KouzaGuardrailPolicy.ts",
+      "sha256": "f02f9708b84eaf62ff9083b4fc7d84ee7f8d8b7a6c2419930964d9bc30fa56ec"
+    },
+    {
+      "path": "sdk/ontology/objects/KouzaInstitution.ts",
+      "sha256": "6e05667f9d9733afd74d9893ceeece0dc4adfd76d51c25f95b36b5bcae916f5b"
+    },
+    {
+      "path": "sdk/ontology/objects/KouzaStatementDocument.ts",
+      "sha256": "3f268ad8399d248e229f85c351c332108d78ba77fca98e142e2447805454b28f"
+    },
+    {
+      "path": "sdk/ontology/objects/KouzaTransaction.ts",
+      "sha256": "1b26011dcc39953d554b8b0f023461910c3fec76e1fb0d3e4866e5842c24a2fb"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

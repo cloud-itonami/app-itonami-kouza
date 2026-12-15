@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kouza
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kouzaaccountaggregation.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kouza")
+  (:iri-base "https://itonami.cloud/ns/kouza-account-aggregation#")
+
+  (class :kouza-account-aggregation/KouzaAccount
+    (:extends [:kotoba/Resource])
+    (:implements [:kouza-account-aggregation/DomainGovernedArtifact])
+    (:primary-key :kouza-account-aggregation/accountId)
+    (:required [:kouza-account-aggregation/accountId :kouza-account-aggregation/institutionName :kouza-account-aggregation/accountType :kouza-account-aggregation/currencyCode :kouza-account-aggregation/currentBalance :kouza-account-aggregation/lastSyncedAt :kouza-account-aggregation/isActive :kouza-account-aggregation/transactionId :kouza-account-aggregation/documentId])
+    (:invariant "No action in this ontology may initiate payments, transfers, withdrawals, FX conversions, or securities orders. The facade reads; it never m")
+    (:meaning "governance"))
+
+  (class :kouza-account-aggregation/KouzaTransaction
+    (:extends [:kotoba/Resource])
+    (:implements [:kouza-account-aggregation/DomainGovernedArtifact])
+    (:primary-key :kouza-account-aggregation/transactionId)
+    (:required [:kouza-account-aggregation/transactionId :kouza-account-aggregation/accountId :kouza-account-aggregation/amount :kouza-account-aggregation/transactionDate :kouza-account-aggregation/counterpartyName :kouza-account-aggregation/isPending])
+    (:invariant "The edge forwards only com.etzhayyim.apps.kouza.* lexicon prefixes and returns 404 to everything else, including transfer- and withdrawal-sh")
+    (:meaning "enforcement"))
+
+  (class :kouza-account-aggregation/KouzaStatementDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:kouza-account-aggregation/DomainGovernedArtifact])
+    (:primary-key :kouza-account-aggregation/documentId)
+    (:required [:kouza-account-aggregation/documentId :kouza-account-aggregation/accountId :kouza-account-aggregation/documentType :kouza-account-aggregation/periodStart :kouza-account-aggregation/periodEnd :kouza-account-aggregation/storageUri :kouza-account-aggregation/institutionId])
+    (:invariant "This repository holds only the Cloudflare Worker and ClojureScript appview; aggregation logic lives outside this repo and is never duplicate")
+    (:meaning "architecture"))
+
+  (class :kouza-account-aggregation/KouzaInstitution
+    (:extends [:kotoba/Resource])
+    (:implements [:kouza-account-aggregation/DomainGovernedArtifact])
+    (:primary-key :kouza-account-aggregation/institutionId)
+    (:required [:kouza-account-aggregation/institutionId :kouza-account-aggregation/institutionName :kouza-account-aggregation/countryCode :kouza-account-aggregation/supportedAccountTypes :kouza-account-aggregation/apiEndpoint :kouza-account-aggregation/isActive :kouza-account-aggregation/accountId])
+    (:invariant "The read-only constraint must be declared and enforced consistently in src/app.ts (/health response), kotodama.jsonld (convoSystemPrompt, co")
+    (:meaning "compliance"))
+
+  (class :kouza-account-aggregation/KouzaGuardrailPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:kouza-account-aggregation/DomainGovernedArtifact])
+    (:primary-key :kouza-account-aggregation/policyId)
+    (:required [:kouza-account-aggregation/policyId :kouza-account-aggregation/allowedPrefix :kouza-account-aggregation/blockedOperations :kouza-account-aggregation/enforcedBy :kouza-account-aggregation/isActive])
+    (:invariant "scripts/probe-guardrail.cljk must pass before deployment, verifying that blocked operation shapes are rejected at the edge.")
+    (:meaning "verification"))
+
+  (class :kouza-account-aggregation/KouzaAppview
+    (:extends [:kotoba/Resource])
+    (:implements [:kouza-account-aggregation/DomainGovernedArtifact])
+    (:primary-key :kouza-account-aggregation/appviewId)
+    (:required [:kouza-account-aggregation/appviewId :kouza-account-aggregation/buildTool :kouza-account-aggregation/entryPoint :kouza-account-aggregation/hasTests :kouza-account-aggregation/lastDeployedAt :kouza-account-aggregation/policyId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The ClojureScript (reagent + re-frame + jp-go-dds) application view that renders the read-only aggregation UI."))
+
+  (relation :kouza-account-aggregation/accountBelongsToInstitution
+    (:from :kouza-account-aggregation/KouzaAccount)
+    (:to :kouza-account-aggregation/KouzaInstitution)
+    (:foreign-key :kouza-account-aggregation/accountId))
+
+  (relation :kouza-account-aggregation/transactionBelongsToAccount
+    (:from :kouza-account-aggregation/KouzaTransaction)
+    (:to :kouza-account-aggregation/KouzaAccount)
+    (:foreign-key :kouza-account-aggregation/transactionId))
+
+  (relation :kouza-account-aggregation/statementDocumentBelongsToAccount
+    (:from :kouza-account-aggregation/KouzaStatementDocument)
+    (:to :kouza-account-aggregation/KouzaAccount)
+    (:foreign-key :kouza-account-aggregation/documentId))
+
+  (relation :kouza-account-aggregation/guardrailPolicyGovernsAppview
+    (:from :kouza-account-aggregation/KouzaGuardrailPolicy)
+    (:to :kouza-account-aggregation/KouzaAppview)
+    (:foreign-key :kouza-account-aggregation/policyId))
+
+  (relation :kouza-account-aggregation/institutionProvidesStatement
+    (:from :kouza-account-aggregation/KouzaInstitution)
+    (:to :kouza-account-aggregation/KouzaStatementDocument)
+    (:foreign-key :kouza-account-aggregation/institutionId))
+
+  (action :kouza-account-aggregation/sync-account-balance
+    (:target :kouza-account-aggregation/KouzaAccount)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger a read-only refresh of the account balance from the source institution. Does not modify any funds."))
+
+  (action :kouza-account-aggregation/register-guardrail-policy
+    (:target :kouza-account-aggregation/KouzaGuardrailPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a guardrail policy record that must agree with src/app.ts, kotodama.jsonld, and blueprint.edn declarations."))
+
+  (action :kouza-account-aggregation/ingest-statement-document
+    (:target :kouza-account-aggregation/KouzaStatementDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new statement document received from an institution into the read-only document store."))
+
+  (action :kouza-account-aggregation/deactivate-institution-connection
+    (:target :kouza-account-aggregation/KouzaInstitution)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an institution connection as inactive, halting further data pulls from that source."))
+
+  (action :kouza-account-aggregation/flag-transaction-for-review
+    (:target :kouza-account-aggregation/KouzaTransaction)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flag a transaction record for human review without altering its value or status."))
+
+)

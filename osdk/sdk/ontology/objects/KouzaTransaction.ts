@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KouzaAccount } from './KouzaAccount.js';
+import type { KouzaStatementDocument } from './KouzaStatementDocument.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +17,33 @@ import type {
 
 export namespace KouzaTransaction {
   export type PropertyKeys =
-    | 'accountId'
-    | 'amount'
-    | 'counterpartyName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'flaggedForReview'
     | 'governanceStatus'
-    | 'isPending'
-    | 'transactionDate'
-    | 'transactionId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceDocumentRef'
+    | 'transactionAmount'
+    | 'transactionCategory'
+    | 'transactionTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly transactions: KouzaAccount.ObjectSet;
+    readonly statementDocument: $SingleLinkAccessor<KouzaStatementDocument>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AccountId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly accountId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Amount'
-     */
-    readonly amount: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CounterpartyName'
-     */
-    readonly counterpartyName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +59,21 @@ export namespace KouzaTransaction {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FlaggedForReview'
+     */
+    readonly flaggedForReview: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +83,39 @@ export namespace KouzaTransaction {
     /**
      *   property status: active
      *
-     *   display name: 'IsPending'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPending: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransactionDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly transactionDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransactionId'
+     *   display name: 'SourceDocumentRef'
      */
-    readonly transactionId: $PropType['string'];
+    readonly sourceDocumentRef: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransactionAmount'
+     */
+    readonly transactionAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransactionCategory'
+     */
+    readonly transactionCategory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransactionTimestamp'
+     */
+    readonly transactionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -128,17 +149,17 @@ export interface KouzaTransaction extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KouzaTransaction';
-  primaryKeyApiName: 'transactionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KouzaTransaction.ObjectSet;
     props: KouzaTransaction.Props;
     linksType: KouzaTransaction.Links;
     strictProps: KouzaTransaction.StrictProps;
-    requiredProps: 'transactionId';
+    requiredProps: 'entityId';
     apiName: 'KouzaTransaction';
-    description: 'A single read-only transaction record pulled from an external account, never modified by kouza.';
-    displayName: 'Account Transaction';
+    description: 'A read-only financial transaction record extracted from statement documents or institution feeds.';
+    displayName: 'Kouza Transaction';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,36 +167,24 @@ export interface KouzaTransaction extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      transactions: $ObjectMetadata.Link<KouzaAccount, true>;
+      statementDocument: $ObjectMetadata.Link<KouzaStatementDocument, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'transactionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AccountId'
+       *   display name: 'CanonicalTargetId'
        */
-      accountId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Amount'
-       */
-      amount: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CounterpartyName'
-       */
-      counterpartyName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +200,21 @@ export interface KouzaTransaction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FlaggedForReview'
+       */
+      flaggedForReview: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +224,39 @@ export interface KouzaTransaction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPending'
+       *   display name: 'OntologyVerificationState'
        */
-      isPending: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransactionDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      transactionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransactionId'
+       *   display name: 'SourceDocumentRef'
        */
-      transactionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      sourceDocumentRef: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransactionAmount'
+       */
+      transactionAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransactionCategory'
+       */
+      transactionCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransactionTimestamp'
+       */
+      transactionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface KouzaTransaction extends $ObjectTypeDefinition {
     };
     rid: 'ri.KouzaTransaction';
     status: 'ACTIVE';
-    titleProperty: 'transactionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const KouzaTransaction = {
   type: 'object',
   apiName: 'KouzaTransaction',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'transactionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KouzaTransaction',

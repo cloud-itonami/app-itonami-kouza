@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,126 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kouza under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objKouzaAccount = defineObject({
   apiName: "KouzaAccount",
-  displayName: "Aggregated Account",
-  pluralDisplayName: "Aggregated Accounts",
-  description: "A read-only representation of an external financial account (bank, securities, card, or custody) surfaced through the kouza facade.",
-  primaryKeyPropertyApiName: "accountId",
-  titlePropertyApiName: "accountId",
+  displayName: "Kouza Account",
+  pluralDisplayName: "Kouza Accounts",
+  description: "A read-only aggregation face for an external financial account (bank, securities, card, custody) linked to an institution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    accountId: str(),
-    institutionName: str(),
-    accountType: str(),
-    currencyCode: str(),
-    currentBalance: dbl(),
-    lastSyncedAt: ts(),
-    isActive: bool(),
-    transactionId: str(),
-    documentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKouzaTransaction = defineObject({
-  apiName: "KouzaTransaction",
-  displayName: "Account Transaction",
-  pluralDisplayName: "Account Transactions",
-  description: "A single read-only transaction record pulled from an external account, never modified by kouza.",
-  primaryKeyPropertyApiName: "transactionId",
-  titlePropertyApiName: "transactionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    transactionId: str(),
-    accountId: str(),
-    amount: dbl(),
-    transactionDate: ts(),
-    counterpartyName: str(),
-    isPending: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKouzaStatementDocument = defineObject({
-  apiName: "KouzaStatementDocument",
-  displayName: "Statement Document",
-  pluralDisplayName: "Statement Documents",
-  description: "A statement or document issued by a financial institution and stored as a read-only artifact within the kouza facade.",
-  primaryKeyPropertyApiName: "documentId",
-  titlePropertyApiName: "documentId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    documentId: str(),
-    accountId: str(),
-    documentType: str(),
-    periodStart: ts(),
-    periodEnd: ts(),
-    storageUri: str(),
-    institutionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    accountLabel: str(),
+    institutionType: str(),
+    balanceSnapshot: dbl(),
+    syncedAt: ts(),
+    readOnlyEnforced: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,24 +153,80 @@ export const objKouzaStatementDocument = defineObject({
 
 export const objKouzaInstitution = defineObject({
   apiName: "KouzaInstitution",
-  displayName: "Financial Institution",
-  pluralDisplayName: "Financial Institutions",
-  description: "An external financial institution (bank, broker, card issuer, custodian) that kouza aggregates data from.",
-  primaryKeyPropertyApiName: "institutionId",
-  titlePropertyApiName: "institutionId",
+  displayName: "Kouza Institution",
+  pluralDisplayName: "Kouza Institutions",
+  description: "An external financial institution (bank, securities firm, card issuer, custodian) that issues accounts and statements.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    institutionId: str(),
+    entityId: str(),
     institutionName: str(),
-    countryCode: str(),
-    supportedAccountTypes: str(),
-    apiEndpoint: str(),
-    isActive: bool(),
-    accountId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    institutionType: str(),
+    connectionActive: bool(),
+    lastConnectionCheck: ts(),
+    guardrailPolicyRef: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKouzaStatementDocument = defineObject({
+  apiName: "KouzaStatementDocument",
+  displayName: "Kouza Statement Document",
+  pluralDisplayName: "Kouza Statement Documents",
+  description: "A statement document issued by a financial institution, ingested for read-only aggregation and review.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    documentDigest: str(),
+    statementPeriodStart: ts(),
+    statementPeriodEnd: ts(),
+    ingestedAt: ts(),
+    reviewStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKouzaTransaction = defineObject({
+  apiName: "KouzaTransaction",
+  displayName: "Kouza Transaction",
+  pluralDisplayName: "Kouza Transactions",
+  description: "A read-only financial transaction record extracted from statement documents or institution feeds.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    transactionAmount: dbl(),
+    transactionTimestamp: ts(),
+    transactionCategory: str(),
+    flaggedForReview: bool(),
+    sourceDocumentRef: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,22 +234,24 @@ export const objKouzaInstitution = defineObject({
 
 export const objKouzaGuardrailPolicy = defineObject({
   apiName: "KouzaGuardrailPolicy",
-  displayName: "Guardrail Policy",
-  pluralDisplayName: "Guardrail Policys",
-  description: "A policy record that enforces the read-only constraint and lexicon prefix forwarding rules declared in src/app.ts, kotodama.jsonld, and blueprint.edn.",
-  primaryKeyPropertyApiName: "policyId",
-  titlePropertyApiName: "policyId",
+  displayName: "Kouza Guardrail Policy",
+  pluralDisplayName: "Kouza Guardrail Policys",
+  description: "A governance policy enforcing read-only constraints and egress rules for the kouza facade.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    policyId: str(),
-    allowedPrefix: str(),
-    blockedOperations: str(),
-    enforcedBy: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    policyName: str(),
+    registeredAt: ts(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,32 +259,35 @@ export const objKouzaGuardrailPolicy = defineObject({
 
 export const objKouzaAppview = defineObject({
   apiName: "KouzaAppview",
-  displayName: "Appview Frontend",
-  pluralDisplayName: "Appview Frontends",
-  description: "The ClojureScript (reagent + re-frame + jp-go-dds) application view that renders the read-only aggregation UI.",
-  primaryKeyPropertyApiName: "appviewId",
-  titlePropertyApiName: "appviewId",
+  displayName: "Kouza Appview",
+  pluralDisplayName: "Kouza Appviews",
+  description: "The Cloudflare Worker and ClojureScript appview deployment artifact that serves as the thin edge facade.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    appviewId: str(),
-    buildTool: str(),
-    entryPoint: str(),
-    hasTests: bool(),
+    entityId: str(),
+    deploymentName: str(),
+    healthEndpointActive: bool(),
+    lexiconPrefix: str(),
     lastDeployedAt: ts(),
-    policyId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    complianceFrameworks: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkAccountBelongsToInstitution = defineLink({
-  apiName: "accountBelongsToInstitution",
+export const linkInstitutionProvidesAccount = defineLink({
+  apiName: "institutionProvidesAccount",
   one: {
-    object: objKouzaAccount,
+    object: objKouzaInstitution,
     metadata: {
       apiName: "accounts",
       displayName: "accounts",
@@ -240,7 +296,7 @@ export const linkAccountBelongsToInstitution = defineLink({
     },
   },
   toMany: {
-    object: objKouzaInstitution,
+    object: objKouzaAccount,
     metadata: {
       apiName: "institution",
       displayName: "institution",
@@ -248,13 +304,36 @@ export const linkAccountBelongsToInstitution = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "accountId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkTransactionBelongsToAccount = defineLink({
-  apiName: "transactionBelongsToAccount",
+export const linkAccountHasStatementDocument = defineLink({
+  apiName: "accountHasStatementDocument",
   one: {
-    object: objKouzaTransaction,
+    object: objKouzaAccount,
+    metadata: {
+      apiName: "statementDocuments",
+      displayName: "statementDocuments",
+      pluralDisplayName: "statementDocuments",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKouzaStatementDocument,
+    metadata: {
+      apiName: "account",
+      displayName: "account",
+      pluralDisplayName: "account",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkStatementDocumentContainsTransaction = defineLink({
+  apiName: "statementDocumentContainsTransaction",
+  one: {
+    object: objKouzaStatementDocument,
     metadata: {
       apiName: "transactions",
       displayName: "transactions",
@@ -263,116 +342,120 @@ export const linkTransactionBelongsToAccount = defineLink({
     },
   },
   toMany: {
-    object: objKouzaAccount,
+    object: objKouzaTransaction,
     metadata: {
-      apiName: "account",
-      displayName: "account",
-      pluralDisplayName: "account",
+      apiName: "statementDocument",
+      displayName: "statementDocument",
+      pluralDisplayName: "statementDocument",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "transactionId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkStatementDocumentBelongsToAccount = defineLink({
-  apiName: "statementDocumentBelongsToAccount",
-  one: {
-    object: objKouzaStatementDocument,
-    metadata: {
-      apiName: "documents",
-      displayName: "documents",
-      pluralDisplayName: "documents",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKouzaAccount,
-    metadata: {
-      apiName: "accountRef3",
-      displayName: "accountRef3",
-      pluralDisplayName: "accountRef3",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "documentId",
-});
-
-export const linkGuardrailPolicyGovernsAppview = defineLink({
-  apiName: "guardrailPolicyGovernsAppview",
-  one: {
-    object: objKouzaGuardrailPolicy,
-    metadata: {
-      apiName: "governedAppviews",
-      displayName: "governedAppviews",
-      pluralDisplayName: "governedAppviews",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKouzaAppview,
-    metadata: {
-      apiName: "governingPolicy",
-      displayName: "governingPolicy",
-      pluralDisplayName: "governingPolicy",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "policyId",
-});
-
-export const linkInstitutionProvidesStatement = defineLink({
-  apiName: "institutionProvidesStatement",
+export const linkInstitutionGovernedByPolicy = defineLink({
+  apiName: "institutionGovernedByPolicy",
   one: {
     object: objKouzaInstitution,
     metadata: {
-      apiName: "issuedDocuments",
-      displayName: "issuedDocuments",
-      pluralDisplayName: "issuedDocuments",
+      apiName: "governingPolicies",
+      displayName: "governingPolicies",
+      pluralDisplayName: "governingPolicies",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKouzaStatementDocument,
+    object: objKouzaGuardrailPolicy,
     metadata: {
-      apiName: "issuingInstitution",
-      displayName: "issuingInstitution",
-      pluralDisplayName: "issuingInstitution",
+      apiName: "institution",
+      displayName: "institution",
+      pluralDisplayName: "institution",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "institutionId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionSyncAccountBalance = defineCreateObjectAction({
-  objectType: objKouzaAccount,
-  apiName: "sync-account-balance",
-  displayName: "Sync Account Balance",
-  description: "Trigger a read-only refresh of the account balance from the source institution. Does not modify any funds.",
-  status: "active",
-  parameterConfiguration: {
-    accountId: reqStr(),
-    institutionName: reqStr(),
-    accountType: reqStr(),
-    currencyCode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkAppviewServesInstitution = defineLink({
+  apiName: "appviewServesInstitution",
+  one: {
+    object: objKouzaAppview,
+    metadata: {
+      apiName: "servedInstitutions",
+      displayName: "servedInstitutions",
+      pluralDisplayName: "servedInstitutions",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objKouzaInstitution,
+    metadata: {
+      apiName: "appview",
+      displayName: "appview",
+      pluralDisplayName: "appview",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kouzaAccountAggregationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kouzaAccountAggregationGovernedRecords",
+      displayName: "kouzaAccountAggregationGovernedRecords",
+      pluralDisplayName: "kouzaAccountAggregationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKouzaAccount,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kouzaAccountAggregationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kouzaAccountAggregationDomainItems",
+      displayName: "kouzaAccountAggregationDomainItems",
+      pluralDisplayName: "kouzaAccountAggregationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKouzaAccount,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterGuardrailPolicy = defineCreateObjectAction({
   objectType: objKouzaGuardrailPolicy,
   apiName: "register-guardrail-policy",
   displayName: "Register Guardrail Policy",
-  description: "Create or update a guardrail policy record that must agree with src/app.ts, kotodama.jsonld, and blueprint.edn declarations.",
+  description: "Registers a new guardrail policy with execution mode, egress posture, and validation digest binding.",
   status: "active",
   parameterConfiguration: {
-    policyId: reqStr(),
-    allowedPrefix: reqStr(),
-    blockedOperations: reqStr(),
-    enforcedBy: reqStr(),
+    entityId: reqStr(),
+    policyName: reqStr(),
+    registeredAt: reqTs(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -385,13 +468,51 @@ export const actionIngestStatementDocument = defineCreateObjectAction({
   objectType: objKouzaStatementDocument,
   apiName: "ingest-statement-document",
   displayName: "Ingest Statement Document",
-  description: "Record a new statement document received from an institution into the read-only document store.",
+  description: "Ingests a statement document from an institution, computing its SHA-256 digest and setting initial review status.",
   status: "active",
   parameterConfiguration: {
-    documentId: reqStr(),
-    accountId: reqStr(),
-    documentType: reqStr(),
-    periodStart: reqTs(),
+    entityId: reqStr(),
+    documentDigest: reqStr(),
+    statementPeriodStart: reqTs(),
+    statementPeriodEnd: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSyncAccountBalance = defineCreateObjectAction({
+  objectType: objKouzaAccount,
+  apiName: "sync-account-balance",
+  displayName: "Sync Account Balance",
+  description: "Performs a read-only balance synchronization for an account, updating the snapshot and syncedAt timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    accountLabel: reqStr(),
+    institutionType: reqStr(),
+    balanceSnapshot: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFlagTransactionForReview = defineCreateObjectAction({
+  objectType: objKouzaTransaction,
+  apiName: "flag-transaction-for-review",
+  displayName: "Flag Transaction For Review",
+  description: "Flags a transaction for manual review by setting the flaggedForReview property to true.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    transactionAmount: reqDbl(),
+    transactionTimestamp: reqTs(),
+    transactionCategory: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -404,32 +525,13 @@ export const actionDeactivateInstitutionConnection = defineCreateObjectAction({
   objectType: objKouzaInstitution,
   apiName: "deactivate-institution-connection",
   displayName: "Deactivate Institution Connection",
-  description: "Mark an institution connection as inactive, halting further data pulls from that source.",
+  description: "Deactivates an institution connection by setting connectionActive to false and recording the check timestamp.",
   status: "active",
   parameterConfiguration: {
-    institutionId: reqStr(),
+    entityId: reqStr(),
     institutionName: reqStr(),
-    countryCode: reqStr(),
-    supportedAccountTypes: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFlagTransactionForReview = defineCreateObjectAction({
-  objectType: objKouzaTransaction,
-  apiName: "flag-transaction-for-review",
-  displayName: "Flag Transaction for Review",
-  description: "Flag a transaction record for human review without altering its value or status.",
-  status: "active",
-  parameterConfiguration: {
-    transactionId: reqStr(),
-    accountId: reqStr(),
-    amount: reqDbl(),
-    transactionDate: reqTs(),
+    institutionType: reqStr(),
+    connectionActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

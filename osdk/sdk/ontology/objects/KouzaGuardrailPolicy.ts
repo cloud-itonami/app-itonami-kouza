@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KouzaAppview } from './KouzaAppview.js';
+import type { KouzaInstitution } from './KouzaInstitution.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +17,31 @@ import type {
 
 export namespace KouzaGuardrailPolicy {
   export type PropertyKeys =
-    | 'allowedPrefix'
-    | 'blockedOperations'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enforcedBy'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'policyId'
+    | 'ontologyVerificationState'
+    | 'policyName'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedAppviews: KouzaAppview.ObjectSet;
+    readonly institution: $SingleLinkAccessor<KouzaInstitution>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllowedPrefix'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allowedPrefix: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'BlockedOperations'
-     */
-    readonly blockedOperations: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,9 +57,9 @@ export namespace KouzaGuardrailPolicy {
     /**
      *   property status: active
      *
-     *   display name: 'EnforcedBy'
+     *   display name: 'EntityId'
      */
-    readonly enforcedBy: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -79,15 +75,33 @@ export namespace KouzaGuardrailPolicy {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PolicyId'
+     *   display name: 'PolicyName'
      */
-    readonly policyId: $PropType['string'];
+    readonly policyName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,17 +135,17 @@ export interface KouzaGuardrailPolicy extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KouzaGuardrailPolicy';
-  primaryKeyApiName: 'policyId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KouzaGuardrailPolicy.ObjectSet;
     props: KouzaGuardrailPolicy.Props;
     linksType: KouzaGuardrailPolicy.Links;
     strictProps: KouzaGuardrailPolicy.StrictProps;
-    requiredProps: 'policyId';
+    requiredProps: 'entityId';
     apiName: 'KouzaGuardrailPolicy';
-    description: 'A policy record that enforces the read-only constraint and lexicon prefix forwarding rules declared in src/app.ts, kotodama.jsonld, and blueprint.edn.';
-    displayName: 'Guardrail Policy';
+    description: 'A governance policy enforcing read-only constraints and egress rules for the kouza facade.';
+    displayName: 'Kouza Guardrail Policy';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,30 +153,24 @@ export interface KouzaGuardrailPolicy extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedAppviews: $ObjectMetadata.Link<KouzaAppview, true>;
+      institution: $ObjectMetadata.Link<KouzaInstitution, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'policyId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AllowedPrefix'
+       *   display name: 'CanonicalTargetId'
        */
-      allowedPrefix: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BlockedOperations'
-       */
-      blockedOperations: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,9 +186,9 @@ export interface KouzaGuardrailPolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnforcedBy'
+       *   display name: 'EntityId'
        */
-      enforcedBy: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +204,33 @@ export interface KouzaGuardrailPolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PolicyId'
+       *   display name: 'PolicyName'
        */
-      policyId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      policyName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +246,7 @@ export interface KouzaGuardrailPolicy extends $ObjectTypeDefinition {
     };
     rid: 'ri.KouzaGuardrailPolicy';
     status: 'ACTIVE';
-    titleProperty: 'policyId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +256,7 @@ export const KouzaGuardrailPolicy = {
   type: 'object',
   apiName: 'KouzaGuardrailPolicy',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'policyId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KouzaGuardrailPolicy',

@@ -2,8 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KouzaInstitution } from './KouzaInstitution.js';
-import type { KouzaTransaction } from './KouzaTransaction.js';
 import type { KouzaStatementDocument } from './KouzaStatementDocument.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,41 +20,48 @@ import type {
 
 export namespace KouzaAccount {
   export type PropertyKeys =
-    | 'accountId'
-    | 'accountType'
+    | 'accountLabel'
+    | 'balanceSnapshot'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currencyCode'
-    | 'currentBalance'
-    | 'documentId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'institutionName'
-    | 'isActive'
-    | 'lastSyncedAt'
-    | 'transactionId'
+    | 'institutionType'
+    | 'ontologyVerificationState'
+    | 'readOnlyEnforced'
+    | 'repositoryAnchorId'
+    | 'syncedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly account: $SingleLinkAccessor<KouzaTransaction>;
-    readonly accountRef3: $SingleLinkAccessor<KouzaStatementDocument>;
-    readonly accounts: KouzaInstitution.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly institution: $SingleLinkAccessor<KouzaInstitution>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly statementDocuments: KouzaStatementDocument.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AccountId'
+     *   display name: 'AccountLabel'
      */
-    readonly accountId: $PropType['string'];
+    readonly accountLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AccountType'
+     *   display name: 'BalanceSnapshot'
      */
-    readonly accountType: $PropType['string'] | undefined;
+    readonly balanceSnapshot: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,27 +71,15 @@ export namespace KouzaAccount {
     /**
      *   property status: active
      *
-     *   display name: 'CurrencyCode'
-     */
-    readonly currencyCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CurrentBalance'
-     */
-    readonly currentBalance: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DocumentId'
-     */
-    readonly documentId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -99,27 +95,33 @@ export namespace KouzaAccount {
     /**
      *   property status: active
      *
-     *   display name: 'InstitutionName'
+     *   display name: 'InstitutionType'
      */
-    readonly institutionName: $PropType['string'] | undefined;
+    readonly institutionType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'ReadOnlyEnforced'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly readOnlyEnforced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransactionId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly transactionId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncedAt'
+     */
+    readonly syncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -153,17 +155,17 @@ export interface KouzaAccount extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KouzaAccount';
-  primaryKeyApiName: 'accountId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KouzaAccount.ObjectSet;
     props: KouzaAccount.Props;
     linksType: KouzaAccount.Links;
     strictProps: KouzaAccount.StrictProps;
-    requiredProps: 'accountId';
+    requiredProps: 'entityId';
     apiName: 'KouzaAccount';
-    description: 'A read-only representation of an external financial account (bank, securities, card, or custody) surfaced through the kouza facade.';
-    displayName: 'Aggregated Account';
+    description: 'A read-only aggregation face for an external financial account (bank, securities, card, custody) linked to an institution.';
+    displayName: 'Kouza Account';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -171,32 +173,39 @@ export interface KouzaAccount extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      account: $ObjectMetadata.Link<KouzaTransaction, false>;
-      accountRef3: $ObjectMetadata.Link<KouzaStatementDocument, false>;
-      accounts: $ObjectMetadata.Link<KouzaInstitution, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      institution: $ObjectMetadata.Link<KouzaInstitution, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      statementDocuments: $ObjectMetadata.Link<KouzaStatementDocument, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'accountId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AccountId'
+       *   display name: 'AccountLabel'
        */
-      accountId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      accountLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AccountType'
+       *   display name: 'BalanceSnapshot'
        */
-      accountType: $PropertyDef<'string', 'nullable', 'single'>;
+      balanceSnapshot: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,27 +215,15 @@ export interface KouzaAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrencyCode'
-       */
-      currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CurrentBalance'
-       */
-      currentBalance: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DocumentId'
-       */
-      documentId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -242,27 +239,33 @@ export interface KouzaAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InstitutionName'
+       *   display name: 'InstitutionType'
        */
-      institutionName: $PropertyDef<'string', 'nullable', 'single'>;
+      institutionType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'ReadOnlyEnforced'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      readOnlyEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransactionId'
+       *   display name: 'RepositoryAnchorId'
        */
-      transactionId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncedAt'
+       */
+      syncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -278,7 +281,7 @@ export interface KouzaAccount extends $ObjectTypeDefinition {
     };
     rid: 'ri.KouzaAccount';
     status: 'ACTIVE';
-    titleProperty: 'accountId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -288,7 +291,7 @@ export const KouzaAccount = {
   type: 'object',
   apiName: 'KouzaAccount',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'accountId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KouzaAccount',

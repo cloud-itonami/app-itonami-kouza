@@ -11,20 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagTransactionForReview {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    accountId: {
-      displayName: 'AccountId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    amount: {
-      displayName: 'Amount';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    counterpartyName: {
-      displayName: 'CounterpartyName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -41,11 +29,23 @@ export namespace flagTransactionForReview {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    flaggedForReview: {
+      displayName: 'FlaggedForReview';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,23 +53,41 @@ export namespace flagTransactionForReview {
       nullable: false;
       type: 'string';
     };
-    isPending: {
-      displayName: 'IsPending';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    transactionDate: {
-      displayName: 'TransactionDate';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceDocumentRef: {
+      displayName: 'SourceDocumentRef';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    transactionAmount: {
+      displayName: 'TransactionAmount';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'double';
     };
-    transactionId: {
-      displayName: 'TransactionId';
+    transactionCategory: {
+      displayName: 'TransactionCategory';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    transactionTimestamp: {
+      displayName: 'TransactionTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace flagTransactionForReview {
   };
 
   /**
-   * Flag a transaction record for human review without altering its value or status.
+   * Flags a transaction for manual review by setting the flaggedForReview property to true.
    */
   export interface Params {
-    readonly accountId: ActionParam.PrimitiveType<'string'>;
-
-    readonly amount: ActionParam.PrimitiveType<'double'>;
-
-    readonly counterpartyName?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly flaggedForReview?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPending?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly transactionDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly transactionId: ActionParam.PrimitiveType<'string'>;
+    readonly sourceDocumentRef?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly transactionAmount: ActionParam.PrimitiveType<'double'>;
+
+    readonly transactionCategory: ActionParam.PrimitiveType<'string'>;
+
+    readonly transactionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace flagTransactionForReview {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Flag a transaction record for human review without altering its value or status.
+     * Flags a transaction for manual review by setting the flaggedForReview property to true.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagTransactionForReview.Params,
@@ -132,30 +156,33 @@ export namespace flagTransactionForReview {
 }
 
 /**
- * Flag a transaction record for human review without altering its value or status.
+ * Flags a transaction for manual review by setting the flaggedForReview property to true.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} accountId
- * @param {ActionParam.PrimitiveType<"double">} amount
- * @param {ActionParam.PrimitiveType<"string">} [counterpartyName]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"boolean">} [flaggedForReview]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPending]
- * @param {ActionParam.PrimitiveType<"timestamp">} transactionDate
- * @param {ActionParam.PrimitiveType<"string">} transactionId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceDocumentRef]
+ * @param {ActionParam.PrimitiveType<"double">} transactionAmount
+ * @param {ActionParam.PrimitiveType<"string">} transactionCategory
+ * @param {ActionParam.PrimitiveType<"timestamp">} transactionTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagTransactionForReview extends ActionDefinition<flagTransactionForReview.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagTransactionForReview';
-    description: 'Flag a transaction record for human review without altering its value or status.';
-    displayName: 'Flag Transaction for Review';
+    description: 'Flags a transaction for manual review by setting the flaggedForReview property to true.';
+    displayName: 'Flag Transaction For Review';
     modifiedEntities: {
       KouzaTransaction: {
         created: true;

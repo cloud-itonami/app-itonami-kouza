@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KouzaGuardrailPolicy } from './KouzaGuardrailPolicy.js';
+import type { KouzaInstitution } from './KouzaInstitution.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,39 @@ import type {
 
 export namespace KouzaAppview {
   export type PropertyKeys =
-    | 'appviewId'
-    | 'buildTool'
+    | 'canonicalTargetId'
+    | 'complianceFrameworks'
     | 'createdAt'
+    | 'deploymentName'
     | 'egressPermitted'
-    | 'entryPoint'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasTests'
+    | 'healthEndpointActive'
     | 'lastDeployedAt'
-    | 'policyId'
+    | 'lexiconPrefix'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingPolicy: $SingleLinkAccessor<KouzaGuardrailPolicy>;
+    readonly servedInstitutions: KouzaInstitution.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppviewId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appviewId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildTool'
+     *   display name: 'ComplianceFrameworks'
      */
-    readonly buildTool: $PropType['string'] | undefined;
+    readonly complianceFrameworks: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,15 +59,21 @@ export namespace KouzaAppview {
     /**
      *   property status: active
      *
+     *   display name: 'DeploymentName'
+     */
+    readonly deploymentName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntryPoint'
+     *   display name: 'EntityId'
      */
-    readonly entryPoint: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -80,9 +89,9 @@ export namespace KouzaAppview {
     /**
      *   property status: active
      *
-     *   display name: 'HasTests'
+     *   display name: 'HealthEndpointActive'
      */
-    readonly hasTests: $PropType['boolean'] | undefined;
+    readonly healthEndpointActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +101,21 @@ export namespace KouzaAppview {
     /**
      *   property status: active
      *
-     *   display name: 'PolicyId'
+     *   display name: 'LexiconPrefix'
      */
-    readonly policyId: $PropType['string'] | undefined;
+    readonly lexiconPrefix: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,17 +149,17 @@ export interface KouzaAppview extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KouzaAppview';
-  primaryKeyApiName: 'appviewId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KouzaAppview.ObjectSet;
     props: KouzaAppview.Props;
     linksType: KouzaAppview.Links;
     strictProps: KouzaAppview.StrictProps;
-    requiredProps: 'appviewId';
+    requiredProps: 'entityId';
     apiName: 'KouzaAppview';
-    description: 'The ClojureScript (reagent + re-frame + jp-go-dds) application view that renders the read-only aggregation UI.';
-    displayName: 'Appview Frontend';
+    description: 'The Cloudflare Worker and ClojureScript appview deployment artifact that serves as the thin edge facade.';
+    displayName: 'Kouza Appview';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +167,30 @@ export interface KouzaAppview extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingPolicy: $ObjectMetadata.Link<KouzaGuardrailPolicy, false>;
+      servedInstitutions: $ObjectMetadata.Link<KouzaInstitution, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'appviewId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AppviewId'
+       *   display name: 'CanonicalTargetId'
        */
-      appviewId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildTool'
+       *   display name: 'ComplianceFrameworks'
        */
-      buildTool: $PropertyDef<'string', 'nullable', 'single'>;
+      complianceFrameworks: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,15 +200,21 @@ export interface KouzaAppview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DeploymentName'
+       */
+      deploymentName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntryPoint'
+       *   display name: 'EntityId'
        */
-      entryPoint: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +230,9 @@ export interface KouzaAppview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasTests'
+       *   display name: 'HealthEndpointActive'
        */
-      hasTests: $PropertyDef<'boolean', 'nullable', 'single'>;
+      healthEndpointActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +242,21 @@ export interface KouzaAppview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PolicyId'
+       *   display name: 'LexiconPrefix'
        */
-      policyId: $PropertyDef<'string', 'nullable', 'single'>;
+      lexiconPrefix: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface KouzaAppview extends $ObjectTypeDefinition {
     };
     rid: 'ri.KouzaAppview';
     status: 'ACTIVE';
-    titleProperty: 'appviewId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const KouzaAppview = {
   type: 'object',
   apiName: 'KouzaAppview',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'appviewId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KouzaAppview',

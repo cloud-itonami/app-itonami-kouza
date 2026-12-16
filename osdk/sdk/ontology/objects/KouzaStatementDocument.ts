@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KouzaAccount } from './KouzaAccount.js';
-import type { KouzaInstitution } from './KouzaInstitution.js';
+import type { KouzaTransaction } from './KouzaTransaction.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +18,34 @@ import type {
 
 export namespace KouzaStatementDocument {
   export type PropertyKeys =
-    | 'accountId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'documentId'
-    | 'documentType'
+    | 'documentDigest'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'institutionId'
-    | 'periodEnd'
-    | 'periodStart'
-    | 'storageUri'
+    | 'ingestedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'reviewStatus'
+    | 'statementPeriodEnd'
+    | 'statementPeriodStart'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly documents: KouzaAccount.ObjectSet;
-    readonly issuingInstitution: $SingleLinkAccessor<KouzaInstitution>;
+    readonly account: $SingleLinkAccessor<KouzaAccount>;
+    readonly transactions: KouzaTransaction.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AccountId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly accountId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,21 +55,21 @@ export namespace KouzaStatementDocument {
     /**
      *   property status: active
      *
-     *   display name: 'DocumentId'
+     *   display name: 'DocumentDigest'
      */
-    readonly documentId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'DocumentType'
-     */
-    readonly documentType: $PropType['string'] | undefined;
+    readonly documentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -83,27 +85,39 @@ export namespace KouzaStatementDocument {
     /**
      *   property status: active
      *
-     *   display name: 'InstitutionId'
+     *   display name: 'IngestedAt'
      */
-    readonly institutionId: $PropType['string'] | undefined;
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeriodEnd'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly periodEnd: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeriodStart'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly periodStart: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StorageUri'
+     *   display name: 'ReviewStatus'
      */
-    readonly storageUri: $PropType['string'] | undefined;
+    readonly reviewStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatementPeriodEnd'
+     */
+    readonly statementPeriodEnd: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatementPeriodStart'
+     */
+    readonly statementPeriodStart: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,17 +151,17 @@ export interface KouzaStatementDocument extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KouzaStatementDocument';
-  primaryKeyApiName: 'documentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KouzaStatementDocument.ObjectSet;
     props: KouzaStatementDocument.Props;
     linksType: KouzaStatementDocument.Links;
     strictProps: KouzaStatementDocument.StrictProps;
-    requiredProps: 'documentId';
+    requiredProps: 'entityId';
     apiName: 'KouzaStatementDocument';
-    description: 'A statement or document issued by a financial institution and stored as a read-only artifact within the kouza facade.';
-    displayName: 'Statement Document';
+    description: 'A statement document issued by a financial institution, ingested for read-only aggregation and review.';
+    displayName: 'Kouza Statement Document';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,25 +169,25 @@ export interface KouzaStatementDocument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      documents: $ObjectMetadata.Link<KouzaAccount, true>;
-      issuingInstitution: $ObjectMetadata.Link<KouzaInstitution, false>;
+      account: $ObjectMetadata.Link<KouzaAccount, false>;
+      transactions: $ObjectMetadata.Link<KouzaTransaction, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'documentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AccountId'
+       *   display name: 'CanonicalTargetId'
        */
-      accountId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,21 +197,21 @@ export interface KouzaStatementDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DocumentId'
+       *   display name: 'DocumentDigest'
        */
-      documentId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DocumentType'
-       */
-      documentType: $PropertyDef<'string', 'nullable', 'single'>;
+      documentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +227,39 @@ export interface KouzaStatementDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InstitutionId'
+       *   display name: 'IngestedAt'
        */
-      institutionId: $PropertyDef<'string', 'nullable', 'single'>;
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeriodEnd'
+       *   display name: 'OntologyVerificationState'
        */
-      periodEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeriodStart'
+       *   display name: 'RepositoryAnchorId'
        */
-      periodStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StorageUri'
+       *   display name: 'ReviewStatus'
        */
-      storageUri: $PropertyDef<'string', 'nullable', 'single'>;
+      reviewStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatementPeriodEnd'
+       */
+      statementPeriodEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatementPeriodStart'
+       */
+      statementPeriodStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +275,7 @@ export interface KouzaStatementDocument extends $ObjectTypeDefinition {
     };
     rid: 'ri.KouzaStatementDocument';
     status: 'ACTIVE';
-    titleProperty: 'documentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +285,7 @@ export const KouzaStatementDocument = {
   type: 'object',
   apiName: 'KouzaStatementDocument',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'documentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KouzaStatementDocument',

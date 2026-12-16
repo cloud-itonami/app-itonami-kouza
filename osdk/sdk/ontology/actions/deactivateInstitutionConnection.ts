@@ -11,23 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deactivateInstitutionConnection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    accountId: {
-      displayName: 'AccountId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    apiEndpoint: {
-      displayName: 'ApiEndpoint';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    countryCode: {
-      displayName: 'CountryCode';
+    connectionActive: {
+      displayName: 'ConnectionActive';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'boolean';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,6 +35,12 @@ export namespace deactivateInstitutionConnection {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,10 +53,10 @@ export namespace deactivateInstitutionConnection {
       nullable: false;
       type: 'string';
     };
-    institutionId: {
-      displayName: 'InstitutionId';
+    guardrailPolicyRef: {
+      displayName: 'GuardrailPolicyRef';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     institutionName: {
@@ -65,16 +65,28 @@ export namespace deactivateInstitutionConnection {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    supportedAccountTypes: {
-      displayName: 'SupportedAccountTypes';
+    institutionType: {
+      displayName: 'InstitutionType';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    lastConnectionCheck: {
+      displayName: 'LastConnectionCheck';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,30 +104,34 @@ export namespace deactivateInstitutionConnection {
   };
 
   /**
-   * Mark an institution connection as inactive, halting further data pulls from that source.
+   * Deactivates an institution connection by setting connectionActive to false and recording the check timestamp.
    */
   export interface Params {
-    readonly accountId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly apiEndpoint?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly countryCode: ActionParam.PrimitiveType<'string'>;
+    readonly connectionActive: ActionParam.PrimitiveType<'boolean'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly institutionId: ActionParam.PrimitiveType<'string'>;
+    readonly guardrailPolicyRef?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly institutionName: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly institutionType: ActionParam.PrimitiveType<'string'>;
 
-    readonly supportedAccountTypes: ActionParam.PrimitiveType<'string'>;
+    readonly lastConnectionCheck?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace deactivateInstitutionConnection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark an institution connection as inactive, halting further data pulls from that source.
+     * Deactivates an institution connection by setting connectionActive to false and recording the check timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deactivateInstitutionConnection.Params,
@@ -140,30 +156,32 @@ export namespace deactivateInstitutionConnection {
 }
 
 /**
- * Mark an institution connection as inactive, halting further data pulls from that source.
+ * Deactivates an institution connection by setting connectionActive to false and recording the check timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [accountId]
- * @param {ActionParam.PrimitiveType<"string">} [apiEndpoint]
- * @param {ActionParam.PrimitiveType<"string">} countryCode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"boolean">} connectionActive
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} institutionId
+ * @param {ActionParam.PrimitiveType<"string">} [guardrailPolicyRef]
  * @param {ActionParam.PrimitiveType<"string">} institutionName
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} supportedAccountTypes
+ * @param {ActionParam.PrimitiveType<"string">} institutionType
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastConnectionCheck]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deactivateInstitutionConnection extends ActionDefinition<deactivateInstitutionConnection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deactivateInstitutionConnection';
-    description: 'Mark an institution connection as inactive, halting further data pulls from that source.';
+    description: 'Deactivates an institution connection by setting connectionActive to false and recording the check timestamp.';
     displayName: 'Deactivate Institution Connection';
     modifiedEntities: {
       KouzaInstitution: {

@@ -11,16 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerGuardrailPolicy {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    allowedPrefix: {
-      displayName: 'AllowedPrefix';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    blockedOperations: {
-      displayName: 'BlockedOperations';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -35,8 +29,8 @@ export namespace registerGuardrailPolicy {
       nullable: false;
       type: 'boolean';
     };
-    enforcedBy: {
-      displayName: 'EnforcedBy';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,14 +47,32 @@ export namespace registerGuardrailPolicy {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    policyId: {
-      displayName: 'PolicyId';
+    policyName: {
+      displayName: 'PolicyName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,26 +92,30 @@ export namespace registerGuardrailPolicy {
   };
 
   /**
-   * Create or update a guardrail policy record that must agree with src/app.ts, kotodama.jsonld, and blueprint.edn declarations.
+   * Registers a new guardrail policy with execution mode, egress posture, and validation digest binding.
    */
   export interface Params {
-    readonly allowedPrefix: ActionParam.PrimitiveType<'string'>;
-
-    readonly blockedOperations: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly enforcedBy: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly policyId: ActionParam.PrimitiveType<'string'>;
+    readonly policyName: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace registerGuardrailPolicy {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create or update a guardrail policy record that must agree with src/app.ts, kotodama.jsonld, and blueprint.edn declarations.
+     * Registers a new guardrail policy with execution mode, egress posture, and validation digest binding.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerGuardrailPolicy.Params,
@@ -124,28 +140,30 @@ export namespace registerGuardrailPolicy {
 }
 
 /**
- * Create or update a guardrail policy record that must agree with src/app.ts, kotodama.jsonld, and blueprint.edn declarations.
+ * Registers a new guardrail policy with execution mode, egress posture, and validation digest binding.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} allowedPrefix
- * @param {ActionParam.PrimitiveType<"string">} blockedOperations
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} enforcedBy
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} policyId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} policyName
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerGuardrailPolicy extends ActionDefinition<registerGuardrailPolicy.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerGuardrailPolicy';
-    description: 'Create or update a guardrail policy record that must agree with src/app.ts, kotodama.jsonld, and blueprint.edn declarations.';
+    description: 'Registers a new guardrail policy with execution mode, egress posture, and validation digest binding.';
     displayName: 'Register Guardrail Policy';
     modifiedEntities: {
       KouzaGuardrailPolicy: {

@@ -2,7 +2,7 @@
   "actionTypes": {
     "deactivate-institution-connection": {
       "apiName": "deactivate-institution-connection",
-      "description": "Mark an institution connection as inactive, halting further data pulls from that source.",
+      "description": "Deactivates an institution connection by setting connectionActive to false and recording the check timestamp.",
       "displayName": "Deactivate Institution Connection",
       "operations": [
         {
@@ -11,30 +11,21 @@
         }
       ],
       "parameters": {
-        "accountId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AccountId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
-        "apiEndpoint": {
+        "connectionActive": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "ApiEndpoint",
-          "required": false,
-          "typeClasses": []
-        },
-        "countryCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CountryCode",
+          "displayName": "ConnectionActive",
           "required": true,
           "typeClasses": []
         },
@@ -53,6 +44,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -118,13 +118,13 @@
             }
           }
         },
-        "institutionId": {
+        "guardrailPolicyRef": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "InstitutionId",
-          "required": true,
+          "displayName": "GuardrailPolicyRef",
+          "required": false,
           "typeClasses": []
         },
         "institutionName": {
@@ -136,22 +136,40 @@
           "required": true,
           "typeClasses": []
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "supportedAccountTypes": {
+        "institutionType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SupportedAccountTypes",
+          "displayName": "InstitutionType",
           "required": true,
+          "typeClasses": []
+        },
+        "lastConnectionCheck": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastConnectionCheck",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -178,8 +196,8 @@
     },
     "flag-transaction-for-review": {
       "apiName": "flag-transaction-for-review",
-      "description": "Flag a transaction record for human review without altering its value or status.",
-      "displayName": "Flag Transaction for Review",
+      "description": "Flags a transaction for manual review by setting the flaggedForReview property to true.",
+      "displayName": "Flag Transaction For Review",
       "operations": [
         {
           "objectTypeApiName": "KouzaTransaction",
@@ -187,30 +205,12 @@
         }
       ],
       "parameters": {
-        "accountId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AccountId",
-          "required": true,
-          "typeClasses": []
-        },
-        "amount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "Amount",
-          "required": true,
-          "typeClasses": []
-        },
-        "counterpartyName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CounterpartyName",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -229,6 +229,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -258,6 +267,15 @@
               }
             }
           }
+        },
+        "flaggedForReview": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "FlaggedForReview",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -294,30 +312,57 @@
             }
           }
         },
-        "isPending": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPending",
-          "required": false,
-          "typeClasses": []
-        },
-        "transactionDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "TransactionDate",
-          "required": true,
-          "typeClasses": []
-        },
-        "transactionId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TransactionId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceDocumentRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceDocumentRef",
+          "required": false,
+          "typeClasses": []
+        },
+        "transactionAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TransactionAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "transactionCategory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TransactionCategory",
+          "required": true,
+          "typeClasses": []
+        },
+        "transactionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "TransactionTimestamp",
           "required": true,
           "typeClasses": []
         },
@@ -345,7 +390,7 @@
     },
     "ingest-statement-document": {
       "apiName": "ingest-statement-document",
-      "description": "Record a new statement document received from an institution into the read-only document store.",
+      "description": "Ingests a statement document from an institution, computing its SHA-256 digest and setting initial review status.",
       "displayName": "Ingest Statement Document",
       "operations": [
         {
@@ -354,13 +399,13 @@
         }
       ],
       "parameters": {
-        "accountId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AccountId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -372,21 +417,12 @@
           "required": true,
           "typeClasses": []
         },
-        "documentId": {
+        "documentDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DocumentId",
-          "required": true,
-          "typeClasses": []
-        },
-        "documentType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DocumentType",
+          "displayName": "DocumentDigest",
           "required": true,
           "typeClasses": []
         },
@@ -396,6 +432,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -461,40 +506,58 @@
             }
           }
         },
-        "institutionId": {
+        "ingestedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IngestedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "InstitutionId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "periodEnd": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reviewStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReviewStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "statementPeriodEnd": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "PeriodEnd",
-          "required": false,
-          "typeClasses": []
-        },
-        "periodStart": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "PeriodStart",
+          "displayName": "StatementPeriodEnd",
           "required": true,
           "typeClasses": []
         },
-        "storageUri": {
+        "statementPeriodStart": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "StorageUri",
-          "required": false,
+          "displayName": "StatementPeriodStart",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -521,7 +584,7 @@
     },
     "register-guardrail-policy": {
       "apiName": "register-guardrail-policy",
-      "description": "Create or update a guardrail policy record that must agree with src/app.ts, kotodama.jsonld, and blueprint.edn declarations.",
+      "description": "Registers a new guardrail policy with execution mode, egress posture, and validation digest binding.",
       "displayName": "Register Guardrail Policy",
       "operations": [
         {
@@ -530,22 +593,13 @@
         }
       ],
       "parameters": {
-        "allowedPrefix": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AllowedPrefix",
-          "required": true,
-          "typeClasses": []
-        },
-        "blockedOperations": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BlockedOperations",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -566,12 +620,12 @@
           "required": true,
           "typeClasses": []
         },
-        "enforcedBy": {
+        "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EnforcedBy",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -637,21 +691,48 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "policyId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PolicyId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "policyName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PolicyName",
+          "required": true,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
           "required": true,
           "typeClasses": []
         },
@@ -679,7 +760,7 @@
     },
     "sync-account-balance": {
       "apiName": "sync-account-balance",
-      "description": "Trigger a read-only refresh of the account balance from the source institution. Does not modify any funds.",
+      "description": "Performs a read-only balance synchronization for an account, updating the snapshot and syncedAt timestamp.",
       "displayName": "Sync Account Balance",
       "operations": [
         {
@@ -688,22 +769,31 @@
         }
       ],
       "parameters": {
-        "accountId": {
+        "accountLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AccountId",
+          "displayName": "AccountLabel",
           "required": true,
           "typeClasses": []
         },
-        "accountType": {
+        "balanceSnapshot": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BalanceSnapshot",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AccountType",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -715,39 +805,21 @@
           "required": true,
           "typeClasses": []
         },
-        "currencyCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CurrencyCode",
-          "required": true,
-          "typeClasses": []
-        },
-        "currentBalance": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "CurrentBalance",
-          "required": false,
-          "typeClasses": []
-        },
-        "documentId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DocumentId",
-          "required": false,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -813,39 +885,48 @@
             }
           }
         },
-        "institutionName": {
+        "institutionType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "InstitutionName",
+          "displayName": "InstitutionType",
           "required": true,
           "typeClasses": []
         },
-        "isActive": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "readOnlyEnforced": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "ReadOnlyEnforced",
           "required": false,
           "typeClasses": []
         },
-        "lastSyncedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSyncedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "transactionId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TransactionId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "syncedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SyncedAt",
           "required": false,
           "typeClasses": []
         },
@@ -874,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kouza under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "KouzaAccount": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -993,29 +1066,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "accounts",
-          "cardinality": "MANY",
-          "displayName": "accounts",
-          "linkTypeRid": "ri.KouzaAccount.account-belongs-to-institution.KouzaInstitution",
+          "apiName": "institution",
+          "cardinality": "ONE",
+          "displayName": "institution",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KouzaInstitution.institution-provides-account.KouzaAccount",
           "objectTypeApiName": "KouzaInstitution",
           "status": "ACTIVE"
         },
         {
-          "apiName": "account",
-          "cardinality": "ONE",
-          "displayName": "account",
-          "foreignKeyPropertyApiName": "transactionId",
-          "linkTypeRid": "ri.KouzaTransaction.transaction-belongs-to-account.KouzaAccount",
-          "objectTypeApiName": "KouzaTransaction",
+          "apiName": "statementDocuments",
+          "cardinality": "MANY",
+          "displayName": "statementDocuments",
+          "linkTypeRid": "ri.KouzaAccount.account-has-statement-document.KouzaStatementDocument",
+          "objectTypeApiName": "KouzaStatementDocument",
           "status": "ACTIVE"
         },
         {
-          "apiName": "accountRef3",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "accountRef3",
-          "foreignKeyPropertyApiName": "documentId",
-          "linkTypeRid": "ri.KouzaStatementDocument.statement-document-belongs-to-account.KouzaAccount",
-          "objectTypeApiName": "KouzaStatementDocument",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kouza-account-aggregation-to-repository-anchor.KouzaAccount",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kouza-account-aggregation-to-canonical-parent.KouzaAccount",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1023,34 +1105,46 @@
         "aliases": [],
         "apiName": "KouzaAccount",
         "datasources": [],
-        "description": "A read-only representation of an external financial account (bank, securities, card, or custody) surfaced through the kouza facade.",
-        "displayName": "Aggregated Account",
+        "description": "A read-only aggregation face for an external financial account (bank, securities, card, custody) linked to an institution.",
+        "displayName": "Kouza Account",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "accountId",
+        "primaryKey": "entityId",
         "properties": {
-          "accountId": {
+          "accountLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AccountId",
-            "rid": "ri.KouzaAccount.accountId",
+            "displayName": "AccountLabel",
+            "rid": "ri.KouzaAccount.accountLabel",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "accountType": {
+          "balanceSnapshot": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BalanceSnapshot",
+            "rid": "ri.KouzaAccount.balanceSnapshot",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AccountType",
-            "rid": "ri.KouzaAccount.accountType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KouzaAccount.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1069,48 +1163,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "currencyCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CurrencyCode",
-            "rid": "ri.KouzaAccount.currencyCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "currentBalance": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "CurrentBalance",
-            "rid": "ri.KouzaAccount.currentBalance",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "documentId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DocumentId",
-            "rid": "ri.KouzaAccount.documentId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.KouzaAccount.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KouzaAccount.entityId",
             "status": {
               "type": "active"
             },
@@ -1141,48 +1211,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "institutionName": {
+          "institutionType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "InstitutionName",
-            "rid": "ri.KouzaAccount.institutionName",
+            "displayName": "InstitutionType",
+            "rid": "ri.KouzaAccount.institutionType",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KouzaAccount.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "readOnlyEnforced": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.KouzaAccount.isActive",
+            "displayName": "ReadOnlyEnforced",
+            "rid": "ri.KouzaAccount.readOnlyEnforced",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSyncedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastSyncedAt",
-            "rid": "ri.KouzaAccount.lastSyncedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "transactionId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TransactionId",
-            "rid": "ri.KouzaAccount.transactionId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KouzaAccount.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SyncedAt",
+            "rid": "ri.KouzaAccount.syncedAt",
             "status": {
               "type": "active"
             },
@@ -1216,14 +1298,14 @@
         },
         "rid": "ri.KouzaAccount",
         "status": "ACTIVE",
-        "titleProperty": "accountId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KouzaAppview": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1232,12 +1314,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "governingPolicy",
-          "cardinality": "ONE",
-          "displayName": "governingPolicy",
-          "foreignKeyPropertyApiName": "policyId",
-          "linkTypeRid": "ri.KouzaGuardrailPolicy.guardrail-policy-governs-appview.KouzaAppview",
-          "objectTypeApiName": "KouzaGuardrailPolicy",
+          "apiName": "servedInstitutions",
+          "cardinality": "MANY",
+          "displayName": "servedInstitutions",
+          "linkTypeRid": "ri.KouzaAppview.appview-serves-institution.KouzaInstitution",
+          "objectTypeApiName": "KouzaInstitution",
           "status": "ACTIVE"
         }
       ],
@@ -1245,34 +1326,34 @@
         "aliases": [],
         "apiName": "KouzaAppview",
         "datasources": [],
-        "description": "The ClojureScript (reagent + re-frame + jp-go-dds) application view that renders the read-only aggregation UI.",
-        "displayName": "Appview Frontend",
+        "description": "The Cloudflare Worker and ClojureScript appview deployment artifact that serves as the thin edge facade.",
+        "displayName": "Kouza Appview",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "appviewId",
+        "primaryKey": "entityId",
         "properties": {
-          "appviewId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AppviewId",
-            "rid": "ri.KouzaAppview.appviewId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KouzaAppview.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "buildTool": {
+          "complianceFrameworks": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BuildTool",
-            "rid": "ri.KouzaAppview.buildTool",
+            "displayName": "ComplianceFrameworks",
+            "rid": "ri.KouzaAppview.complianceFrameworks",
             "status": {
               "type": "active"
             },
@@ -1291,6 +1372,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "deploymentName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DeploymentName",
+            "rid": "ri.KouzaAppview.deploymentName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
@@ -1303,12 +1396,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryPoint": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntryPoint",
-            "rid": "ri.KouzaAppview.entryPoint",
+            "displayName": "EntityId",
+            "rid": "ri.KouzaAppview.entityId",
             "status": {
               "type": "active"
             },
@@ -1339,12 +1432,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasTests": {
+          "healthEndpointActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "HasTests",
-            "rid": "ri.KouzaAppview.hasTests",
+            "displayName": "HealthEndpointActive",
+            "rid": "ri.KouzaAppview.healthEndpointActive",
             "status": {
               "type": "active"
             },
@@ -1363,12 +1456,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "policyId": {
+          "lexiconPrefix": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PolicyId",
-            "rid": "ri.KouzaAppview.policyId",
+            "displayName": "LexiconPrefix",
+            "rid": "ri.KouzaAppview.lexiconPrefix",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KouzaAppview.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KouzaAppview.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1402,14 +1519,14 @@
         },
         "rid": "ri.KouzaAppview",
         "status": "ACTIVE",
-        "titleProperty": "appviewId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KouzaGuardrailPolicy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1418,11 +1535,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedAppviews",
-          "cardinality": "MANY",
-          "displayName": "governedAppviews",
-          "linkTypeRid": "ri.KouzaGuardrailPolicy.guardrail-policy-governs-appview.KouzaAppview",
-          "objectTypeApiName": "KouzaAppview",
+          "apiName": "institution",
+          "cardinality": "ONE",
+          "displayName": "institution",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KouzaInstitution.institution-governed-by-policy.KouzaGuardrailPolicy",
+          "objectTypeApiName": "KouzaInstitution",
           "status": "ACTIVE"
         }
       ],
@@ -1430,34 +1548,22 @@
         "aliases": [],
         "apiName": "KouzaGuardrailPolicy",
         "datasources": [],
-        "description": "A policy record that enforces the read-only constraint and lexicon prefix forwarding rules declared in src/app.ts, kotodama.jsonld, and blueprint.edn.",
-        "displayName": "Guardrail Policy",
+        "description": "A governance policy enforcing read-only constraints and egress rules for the kouza facade.",
+        "displayName": "Kouza Guardrail Policy",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "policyId",
+        "primaryKey": "entityId",
         "properties": {
-          "allowedPrefix": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AllowedPrefix",
-            "rid": "ri.KouzaGuardrailPolicy.allowedPrefix",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "blockedOperations": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "BlockedOperations",
-            "rid": "ri.KouzaGuardrailPolicy.blockedOperations",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KouzaGuardrailPolicy.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1488,12 +1594,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "enforcedBy": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EnforcedBy",
-            "rid": "ri.KouzaGuardrailPolicy.enforcedBy",
+            "displayName": "EntityId",
+            "rid": "ri.KouzaGuardrailPolicy.entityId",
             "status": {
               "type": "active"
             },
@@ -1524,24 +1630,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.KouzaGuardrailPolicy.isActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KouzaGuardrailPolicy.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "policyId": {
+          "policyName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PolicyId",
-            "rid": "ri.KouzaGuardrailPolicy.policyId",
+            "displayName": "PolicyName",
+            "rid": "ri.KouzaGuardrailPolicy.policyName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.KouzaGuardrailPolicy.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KouzaGuardrailPolicy.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.KouzaGuardrailPolicy.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1575,14 +1717,14 @@
         },
         "rid": "ri.KouzaGuardrailPolicy",
         "status": "ACTIVE",
-        "titleProperty": "policyId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KouzaInstitution": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1591,20 +1733,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "institution",
-          "cardinality": "ONE",
-          "displayName": "institution",
-          "foreignKeyPropertyApiName": "accountId",
-          "linkTypeRid": "ri.KouzaAccount.account-belongs-to-institution.KouzaInstitution",
+          "apiName": "accounts",
+          "cardinality": "MANY",
+          "displayName": "accounts",
+          "linkTypeRid": "ri.KouzaInstitution.institution-provides-account.KouzaAccount",
           "objectTypeApiName": "KouzaAccount",
           "status": "ACTIVE"
         },
         {
-          "apiName": "issuedDocuments",
+          "apiName": "governingPolicies",
           "cardinality": "MANY",
-          "displayName": "issuedDocuments",
-          "linkTypeRid": "ri.KouzaInstitution.institution-provides-statement.KouzaStatementDocument",
-          "objectTypeApiName": "KouzaStatementDocument",
+          "displayName": "governingPolicies",
+          "linkTypeRid": "ri.KouzaInstitution.institution-governed-by-policy.KouzaGuardrailPolicy",
+          "objectTypeApiName": "KouzaGuardrailPolicy",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "appview",
+          "cardinality": "ONE",
+          "displayName": "appview",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KouzaAppview.appview-serves-institution.KouzaInstitution",
+          "objectTypeApiName": "KouzaAppview",
           "status": "ACTIVE"
         }
       ],
@@ -1612,46 +1762,34 @@
         "aliases": [],
         "apiName": "KouzaInstitution",
         "datasources": [],
-        "description": "An external financial institution (bank, broker, card issuer, custodian) that kouza aggregates data from.",
-        "displayName": "Financial Institution",
+        "description": "An external financial institution (bank, securities firm, card issuer, custodian) that issues accounts and statements.",
+        "displayName": "Kouza Institution",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "institutionId",
+        "primaryKey": "entityId",
         "properties": {
-          "accountId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AccountId",
-            "rid": "ri.KouzaInstitution.accountId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KouzaInstitution.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "apiEndpoint": {
+          "connectionActive": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "ApiEndpoint",
-            "rid": "ri.KouzaInstitution.apiEndpoint",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "countryCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CountryCode",
-            "rid": "ri.KouzaInstitution.countryCode",
+            "displayName": "ConnectionActive",
+            "rid": "ri.KouzaInstitution.connectionActive",
             "status": {
               "type": "active"
             },
@@ -1682,6 +1820,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KouzaInstitution.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1706,12 +1856,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "institutionId": {
+          "guardrailPolicyRef": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "InstitutionId",
-            "rid": "ri.KouzaInstitution.institutionId",
+            "displayName": "GuardrailPolicyRef",
+            "rid": "ri.KouzaInstitution.guardrailPolicyRef",
             "status": {
               "type": "active"
             },
@@ -1730,24 +1880,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "institutionType": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.KouzaInstitution.isActive",
+            "displayName": "InstitutionType",
+            "rid": "ri.KouzaInstitution.institutionType",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "supportedAccountTypes": {
+          "lastConnectionCheck": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastConnectionCheck",
+            "rid": "ri.KouzaInstitution.lastConnectionCheck",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SupportedAccountTypes",
-            "rid": "ri.KouzaInstitution.supportedAccountTypes",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KouzaInstitution.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KouzaInstitution.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1781,14 +1955,14 @@
         },
         "rid": "ri.KouzaInstitution",
         "status": "ACTIVE",
-        "titleProperty": "institutionId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KouzaStatementDocument": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1797,20 +1971,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "documents",
-          "cardinality": "MANY",
-          "displayName": "documents",
-          "linkTypeRid": "ri.KouzaStatementDocument.statement-document-belongs-to-account.KouzaAccount",
+          "apiName": "account",
+          "cardinality": "ONE",
+          "displayName": "account",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KouzaAccount.account-has-statement-document.KouzaStatementDocument",
           "objectTypeApiName": "KouzaAccount",
           "status": "ACTIVE"
         },
         {
-          "apiName": "issuingInstitution",
-          "cardinality": "ONE",
-          "displayName": "issuingInstitution",
-          "foreignKeyPropertyApiName": "institutionId",
-          "linkTypeRid": "ri.KouzaInstitution.institution-provides-statement.KouzaStatementDocument",
-          "objectTypeApiName": "KouzaInstitution",
+          "apiName": "transactions",
+          "cardinality": "MANY",
+          "displayName": "transactions",
+          "linkTypeRid": "ri.KouzaStatementDocument.statement-document-contains-transaction.KouzaTransaction",
+          "objectTypeApiName": "KouzaTransaction",
           "status": "ACTIVE"
         }
       ],
@@ -1818,22 +1992,22 @@
         "aliases": [],
         "apiName": "KouzaStatementDocument",
         "datasources": [],
-        "description": "A statement or document issued by a financial institution and stored as a read-only artifact within the kouza facade.",
-        "displayName": "Statement Document",
+        "description": "A statement document issued by a financial institution, ingested for read-only aggregation and review.",
+        "displayName": "Kouza Statement Document",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "documentId",
+        "primaryKey": "entityId",
         "properties": {
-          "accountId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AccountId",
-            "rid": "ri.KouzaStatementDocument.accountId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KouzaStatementDocument.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1852,24 +2026,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "documentId": {
+          "documentDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DocumentId",
-            "rid": "ri.KouzaStatementDocument.documentId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "documentType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DocumentType",
-            "rid": "ri.KouzaStatementDocument.documentType",
+            "displayName": "DocumentDigest",
+            "rid": "ri.KouzaStatementDocument.documentDigest",
             "status": {
               "type": "active"
             },
@@ -1882,6 +2044,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.KouzaStatementDocument.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KouzaStatementDocument.entityId",
             "status": {
               "type": "active"
             },
@@ -1912,48 +2086,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "institutionId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "InstitutionId",
-            "rid": "ri.KouzaStatementDocument.institutionId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "periodEnd": {
+          "ingestedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "PeriodEnd",
-            "rid": "ri.KouzaStatementDocument.periodEnd",
+            "displayName": "IngestedAt",
+            "rid": "ri.KouzaStatementDocument.ingestedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "periodStart": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "PeriodStart",
-            "rid": "ri.KouzaStatementDocument.periodStart",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "storageUri": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StorageUri",
-            "rid": "ri.KouzaStatementDocument.storageUri",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KouzaStatementDocument.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KouzaStatementDocument.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reviewStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReviewStatus",
+            "rid": "ri.KouzaStatementDocument.reviewStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statementPeriodEnd": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StatementPeriodEnd",
+            "rid": "ri.KouzaStatementDocument.statementPeriodEnd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statementPeriodStart": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StatementPeriodStart",
+            "rid": "ri.KouzaStatementDocument.statementPeriodStart",
             "status": {
               "type": "active"
             },
@@ -1987,14 +2185,14 @@
         },
         "rid": "ri.KouzaStatementDocument",
         "status": "ACTIVE",
-        "titleProperty": "documentId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KouzaTransaction": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2003,11 +2201,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "transactions",
-          "cardinality": "MANY",
-          "displayName": "transactions",
-          "linkTypeRid": "ri.KouzaTransaction.transaction-belongs-to-account.KouzaAccount",
-          "objectTypeApiName": "KouzaAccount",
+          "apiName": "statementDocument",
+          "cardinality": "ONE",
+          "displayName": "statementDocument",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KouzaStatementDocument.statement-document-contains-transaction.KouzaTransaction",
+          "objectTypeApiName": "KouzaStatementDocument",
           "status": "ACTIVE"
         }
       ],
@@ -2015,46 +2214,22 @@
         "aliases": [],
         "apiName": "KouzaTransaction",
         "datasources": [],
-        "description": "A single read-only transaction record pulled from an external account, never modified by kouza.",
-        "displayName": "Account Transaction",
+        "description": "A read-only financial transaction record extracted from statement documents or institution feeds.",
+        "displayName": "Kouza Transaction",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "transactionId",
+        "primaryKey": "entityId",
         "properties": {
-          "accountId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AccountId",
-            "rid": "ri.KouzaTransaction.accountId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "amount": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "Amount",
-            "rid": "ri.KouzaTransaction.amount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "counterpartyName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CounterpartyName",
-            "rid": "ri.KouzaTransaction.counterpartyName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KouzaTransaction.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2085,12 +2260,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KouzaTransaction.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.KouzaTransaction.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "flaggedForReview": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "FlaggedForReview",
+            "rid": "ri.KouzaTransaction.flaggedForReview",
             "status": {
               "type": "active"
             },
@@ -2109,36 +2308,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPending": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPending",
-            "rid": "ri.KouzaTransaction.isPending",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "transactionDate": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "TransactionDate",
-            "rid": "ri.KouzaTransaction.transactionDate",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "transactionId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TransactionId",
-            "rid": "ri.KouzaTransaction.transactionId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KouzaTransaction.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KouzaTransaction.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceDocumentRef": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceDocumentRef",
+            "rid": "ri.KouzaTransaction.sourceDocumentRef",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transactionAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TransactionAmount",
+            "rid": "ri.KouzaTransaction.transactionAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transactionCategory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TransactionCategory",
+            "rid": "ri.KouzaTransaction.transactionCategory",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transactionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "TransactionTimestamp",
+            "rid": "ri.KouzaTransaction.transactionTimestamp",
             "status": {
               "type": "active"
             },
@@ -2172,57 +2407,179 @@
         },
         "rid": "ri.KouzaTransaction",
         "status": "ACTIVE",
-        "titleProperty": "transactionId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kouzaAccountAggregationGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kouzaAccountAggregationGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kouza-account-aggregation-to-repository-anchor.KouzaAccount",
+          "objectTypeApiName": "KouzaAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kouzaAccountAggregationDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kouzaAccountAggregationDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kouza-account-aggregation-to-canonical-parent.KouzaAccount",
+          "objectTypeApiName": "KouzaAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKouza",
-    "description": "A governance ontology for kouza, the read-only financial account aggregation facade that surfaces external account balances, transactions, and statement documents without ever moving funds.",
+    "description": "Governed ontology for kouza (口座), a read-only financial account aggregation facade that ingests institution connections, statement documents, and transactions while enforcing strict no-payment guardra",
     "displayName": "Kouza Read-Only Account Aggregation Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kouza-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

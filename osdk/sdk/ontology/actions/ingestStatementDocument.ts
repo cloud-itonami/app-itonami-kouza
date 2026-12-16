@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestStatementDocument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    accountId: {
-      displayName: 'AccountId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,14 +23,8 @@ export namespace ingestStatementDocument {
       nullable: false;
       type: 'timestamp';
     };
-    documentId: {
-      displayName: 'DocumentId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    documentType: {
-      displayName: 'DocumentType';
+    documentDigest: {
+      displayName: 'DocumentDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -40,6 +34,12 @@ export namespace ingestStatementDocument {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,29 +53,41 @@ export namespace ingestStatementDocument {
       nullable: false;
       type: 'string';
     };
-    institutionId: {
-      displayName: 'InstitutionId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    periodEnd: {
-      displayName: 'PeriodEnd';
+    ingestedAt: {
+      displayName: 'IngestedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    periodStart: {
-      displayName: 'PeriodStart';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reviewStatus: {
+      displayName: 'ReviewStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statementPeriodEnd: {
+      displayName: 'StatementPeriodEnd';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    storageUri: {
-      displayName: 'StorageUri';
+    statementPeriodStart: {
+      displayName: 'StatementPeriodStart';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace ingestStatementDocument {
   };
 
   /**
-   * Record a new statement document received from an institution into the read-only document store.
+   * Ingests a statement document from an institution, computing its SHA-256 digest and setting initial review status.
    */
   export interface Params {
-    readonly accountId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly documentId: ActionParam.PrimitiveType<'string'>;
-
-    readonly documentType: ActionParam.PrimitiveType<'string'>;
+    readonly documentDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly institutionId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ingestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly periodEnd?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly periodStart: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly storageUri?: ActionParam.PrimitiveType<'string'> | null;
+    readonly reviewStatus?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statementPeriodEnd: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly statementPeriodStart: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace ingestStatementDocument {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a new statement document received from an institution into the read-only document store.
+     * Ingests a statement document from an institution, computing its SHA-256 digest and setting initial review status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestStatementDocument.Params,
@@ -140,30 +156,32 @@ export namespace ingestStatementDocument {
 }
 
 /**
- * Record a new statement document received from an institution into the read-only document store.
+ * Ingests a statement document from an institution, computing its SHA-256 digest and setting initial review status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} accountId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} documentId
- * @param {ActionParam.PrimitiveType<"string">} documentType
+ * @param {ActionParam.PrimitiveType<"string">} documentDigest
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [institutionId]
- * @param {ActionParam.PrimitiveType<"timestamp">} [periodEnd]
- * @param {ActionParam.PrimitiveType<"timestamp">} periodStart
- * @param {ActionParam.PrimitiveType<"string">} [storageUri]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [reviewStatus]
+ * @param {ActionParam.PrimitiveType<"timestamp">} statementPeriodEnd
+ * @param {ActionParam.PrimitiveType<"timestamp">} statementPeriodStart
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestStatementDocument extends ActionDefinition<ingestStatementDocument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestStatementDocument';
-    description: 'Record a new statement document received from an institution into the read-only document store.';
+    description: 'Ingests a statement document from an institution, computing its SHA-256 digest and setting initial review status.';
     displayName: 'Ingest Statement Document';
     modifiedEntities: {
       KouzaStatementDocument: {
